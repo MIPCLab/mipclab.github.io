@@ -6,14 +6,14 @@ const github = 'https://github.com/MIPCLab';
 const pages = {
   home:['首页','Home'], people:['团队成员','People'], research:['研究方向','Research'],
   papers:['学术论文','Publications'], resources:['开源资源','Resources'],
-  news:['团队动态','News'], join:['加入我们','Join Us']
+  life:['团队风采','Lab Life'], news:['团队动态','News'], join:['加入我们','Join Us']
 };
 const faculty = [
   {name:['蒋雯','Wen Jiang'],profile:'jiangwen',focus:['多源信息融合、不确定人工智能、遥感图像处理与智能算法安全','Information fusion, uncertainty in AI, remote sensing and AI security']},
   {name:['耿杰','Jie Geng'],profile:'gengjie',focus:['计算机视觉、弱监督学习与多模态遥感智能解译','Computer vision, weakly supervised learning and multimodal remote sensing']},
   {name:['邓鑫洋','Xinyang Deng'],profile:'3E08BF9595EB4A91BF3458B73B0F3DDF',focus:['证据理论、复杂环境感知、智能算法安全与大模型应用','Evidence theory, perception in complex environments, AI security and large models']},
-  {name:['周千里','Qianli Zhou'],profile:'zhouqianli',focus:['低空无人机感知、经典与量子不确定信息处理、大模型安全','Low-altitude UAV perception, classical and quantum uncertainty processing, and LLM safety']},
-  {name:['黄宇波','Yubo Huang'],profile:'huangyubo',focus:['数值天气模式计算加速、无人系统感知与控制、具身世界建模、无人机与无人艇协同','High-performance computing for numerical weather prediction, autonomous perception and control, embodied world models, and UAV–USV collaboration']},
+  {name:['周千里','Qianli Zhou'],profile:'zhouqianli',focus:['多域信息感知与融合、经典和量子不确定信息处理、低空无人机感知、世界模型、大模型与智能体安全','Multi-domain perception and fusion, classical and quantum uncertainty processing, low-altitude UAV perception, world models, and LLM and agent safety']},
+  {name:['黄宇波','Yubo Huang'],profile:'huangyubo',focus:['数值天气模式计算加速、无人系统感知与控制、强化学习智能决策、具身世界建模、无人机与无人艇协同','High-performance computing for numerical weather prediction, autonomous perception and control, reinforcement learning for intelligent decision-making, embodied world models, and UAV–USV collaboration']},
   {name:['聂来森','Laisen Nie'],profile:'nielaisen',focus:['跨域通信组网、网络流量测量与预测、网络安全','Cross-domain networking, traffic measurement and prediction, and network security']}
 ];
 const topics = [

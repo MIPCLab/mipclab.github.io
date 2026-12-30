@@ -31,20 +31,32 @@ function chromeBar(){
     menu.setAttribute('aria-expanded','false');
   };
 }
-// A shared illustration sheet supplies the nine photographs without its baked-in captions.
 function picture(i){
-  const x=[18,392,765][i%3], y=[211,599,993][Math.floor(i/3)];
-  return `<span class="picture" aria-hidden="true"><img alt="" src="assets/topics.png" style="transform:translate(-${x/1122*100}%,-${y/1402*100}%)"></span>`;
+  return '<span class="picture" aria-hidden="true" style="--x:'+([.36,50,99.64][i%3])+'%;--y:'+([.52,50,99.48][Math.floor(i/3)])+'%"></span>';
 }
 function research(){
-  return `<div class="grid">${topics.map((topic,i)=>link('research/'+topic.id,picture(i)+'<strong>'+t(topic.title)+'</strong>')).join('')}</div>`;
+  return '<div class="grid">'+topics.map((p,i)=>link('research/'+p.id,picture(i)+
+    '<span class="tileTop">0'+(i+1)+'<span aria-hidden="true">→</span></span><span class="tileText"><strong>'+t(p.title)+'</strong><small>'+p.title[+!en]+'</small></span>')).join('')+'</div>';
 }
+const interests=[
+ [['信息融合','遥感解译','算法安全'],['Fusion','Remote sensing','AI security']],
+ [['计算机视觉','弱监督学习','多模态遥感'],['Vision','Weak supervision','Remote sensing']],
+ [['证据理论','算法安全','大模型应用'],['Evidence theory','AI security','LLMs']],
+ [['多域信息感知与融合','经典和量子不确定信息处理','低空无人机感知','世界模型','大模型与智能体安全'],['Multi-domain perception and fusion','Classical and quantum uncertainty processing','Low-altitude UAV perception','World models','LLM and agent safety']],
+ [['气象预测','强化学习智能决策','无人系统控制','世界模型'],['Weather models','RL-based decision-making','Autonomous control','World models']],
+ [['跨域通信','流量预测','网络安全'],['Networks','Traffic prediction','Cybersecurity']]
+];
+function nameplate(p,i){
+  const rank=t(teamDetails[i].slice(0,2)).split(' · ')[0];
+  return external(profile(p),'<span class="name"><strong>'+t(p.name)+'</strong><span>'+p.name[+!en]+'</span><b>'+rank+'</b></span><span class="interest">'+t(['研究方向','Research interests'])+'</span><span class="tags">'+t(interests[i]).map(x=>'<span>'+x+'</span>').join('')+'</span>');
+}
+
 const teamDetails=[
   ['教授 · 博士生导师','Professor · PhD supervisor','jiangwen@nwpu.edu.cn'],
   ['副教授 · 博士生导师','Associate Professor · PhD supervisor','gengjie@nwpu.edu.cn'],
   ['副教授 · 博士生导师','Associate Professor · PhD supervisor','xinyang.deng@nwpu.edu.cn'],
   ['副教授 · 硕士生导师','Associate Professor · Master’s supervisor','zhou_qianli@nwpu.edu.cn','M2UypSUAAAAJ'],
-  ['教授','Professor','Yubo.H@outlook.com','ftufshoAAAAJ'],
+  ['教授','Professor','Yubo.Huang@nwpu.edu.cn','ftufshoAAAAJ'],
   ['副教授 · 博士生导师','Associate Professor · PhD supervisor','nielaisen@nwpu.edu.cn']
 ];
 function people(list=faculty,compact=false){
@@ -53,7 +65,7 @@ function people(list=faculty,compact=false){
     const [zh,eng,mail,scholar]=teamDetails[i];
     const identity='<strong>'+t(p.name)+'</strong>'+
        (compact?'':'<span class="alias">'+p.name[Number(!en)]+'</span>')+'<span class="rank">'+t([zh,eng])+'</span>';
-    if(compact)return external(profile(p),identity);
+    if(compact)return nameplate(p,i);
     return '<article>'+external(profile(p),identity)+'<p>'+t(p.focus)+'</p><a class="mail" href="mailto:'+mail+'">'+mail+'</a><div class="links">'+external(profile(p),t(['教师主页','Profile']))+link('papers/'+i,t(['学术论文','Papers']))+
       (scholar?external('https://scholar.google.com/citations?user='+scholar,'Google Scholar'):'')+'</div></article>';
   }).join('')+'</div>';
@@ -72,15 +84,17 @@ const selections=[
  ['10.1109/tce.2023.3331907','工业网络入侵检测','Industrial intrusion detection']
 ];
 function selected(){
+  const journals=['Quantum Machine Intelligence','Chinese Journal of Information Fusion','IEEE TIP','IEEE TII','Journal of Navigation','IEEE TCE'];
   return '<div class="selected">'+selections.map(([doi,zh,eng],i)=>{
     const p=papers.find(q=>q.doi?.toLowerCase()===doi);
     if(!p)return '';
-    return '<article><img alt="'+t(['研究示意图','Research illustration'])+'" src="assets/figures/'+i+'.svg"><div><small>'+t([zh,eng])+'</small>'+
-    '<h3>'+external(paperURL(p),escapeHTML(p.title))+'</h3><p>'+escapeHTML(p.journal)+' · '+p.date.slice(0,7).replace('-','.')+'</p>'+
+    return '<article><small title="'+escapeHTML(p.journal)+'">'+journals[i]+' · '+p.year+'</small>'+
+    '<img src="assets/figures/'+i+'.svg" alt="'+t([zh,eng])+'"><h3>'+external(paperURL(p),escapeHTML(p.title))+'</h3>'+
     '<div class="links">'+external(paperURL(p),'Paper ↗')+(p.repo?external(github+'/'+p.repo,'Code ↗'):'')+
-    link('papers/'+doi.replace('/','~'),t(['引用','Cite']))+'</div></div></article>';
-  }).join('')+'</div><p class="fine">'+t(['配图为研究示意图，具体方法和实验结果请查看论文原文。','Illustrations summarize research topics. See each paper for methods and results.'])+'</p>';
+    link('papers/'+doi.replace('/','~'),'BibTeX')+'</div></article>';
+  }).join('')+'</div><p class="fine">'+t(['配图为研究示意图，具体方法和实验结果请查看论文原文。','These illustrations summarize the research. See each paper for methods and results.'])+'</p>';
 }
+
 function joinPage(){
   return band(heading(['研究生申请与科研合作','Study and collaborate'])+'<div class="apply">'+[
     ['选择方向','Explore our research','从感兴趣的研究问题出发，浏览研究方向和近期论文，再根据下方的教师介绍选择联系对象。','Explore our research and recent papers, then find a faculty member whose work matches your interests.',link('research',t(pages.research))],
@@ -90,7 +104,11 @@ function joinPage(){
   band(heading(['联系教师','Faculty contacts'])+'<p class="collab">'+t(['如希望开展科研合作，请向相关教师简要介绍研究问题、已有工作和期望的合作方式。','For research collaborations, describe the question, your current work and the type of collaboration you have in mind.'])+'</p>'+people(),true);
 }
 function foot(){
-  return wrap('<div>'+brand+'<p>'+t(lab)+'</p><small>© '+new Date().getFullYear()+' MIPCLab</small></div><div><b>'+t(university)+' · '+t(school)+'</b><p>'+t(['学院地址　陕西省西安市长安区东祥路 1 号','School address · 1 Dongxiang Road, Chang’an District, Xi’an, China'])+'</p>'+link('join',t(['教师联系邮箱','Faculty email directory']))+'</div><div>'+link('join',t(pages.join))+external(github,'GitHub ↗')+'</div>');
+  return wrap('<div>'+brand+'<p>'+t(university)+' · '+t(school)+'</p><small>© '+new Date().getFullYear()+' MIPCLab</small></div>'+
+  '<div><b>'+t(['联系方式','Contact'])+'</b><p>'+t(['学院地址　陕西省西安市长安区东祥路 1 号','1 Dongxiang Road, Chang’an District, Xi’an, China'])+'</p>'+
+  link('join',t(['教师联系邮箱 →','Faculty email directory →']))+'</div><div><b>'+t(['友情链接','Quick links'])+'</b>'+
+  external('https://www.nwpu.edu.cn/',t(university)+' ↗')+external('https://dianzi.nwpu.edu.cn/',t(school)+' ↗')+
+  external(github,'GitHub ↗')+'</div>');
 }
 
 const escapeHTML = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -188,20 +206,53 @@ function resources(){
 }
 function hero(){
   const slides=[
-    [t(lab),lab[1],t(university)+' · '+t(school),'about'],
-    [t(topics[4].title),t(['多源观测与低空场景中的不确定性','Multi-source observations and uncertainty in low-altitude environments']),t(['查看研究方向','Explore research']),'research/uav'],
-    [t(['多模态遥感智能解译','Multimodal Remote Sensing']),t(['从光学与雷达影像中识别地物','Mapping land cover from optical and radar imagery']),t(['浏览研究成果','View publications']),'papers']
+    [t(lab),lab[1],t(['探索研究方向','Explore research']),'research'],
+    [t(topics[4].title),t(['多源观测与低空场景中的不确定性','Multi-source observations and uncertainty at low altitudes']),t(['查看研究方向','Explore research']),'research/uav'],
+    [t(topics[3].title),t(['从光学与雷达影像中识别地物','Mapping land cover from optical and radar imagery']),t(['浏览研究成果','View publications']),'papers']
   ];
   const [title,sub,caption,target]=slides[slide];
-  return `<div class="hero s${slide}">${wrap(`<h1>${title}</h1>${en&&!slide?'':`<p>${sub}</p>`}<div class="caption">${link(target,caption)}</div>`)}
-    <div class="dots">${slides.map(([name],i)=>`<button aria-label="${name}" aria-pressed="${i===slide}" data-slide="${i}"></button>`).join('')}</div></div>`;
+  return '<div class="hero s'+slide+'">'+wrap('<div class="eyebrow">NORTHWESTERN POLYTECHNICAL UNIVERSITY</div><h1>'+title+'</h1>'+
+    (en&&!slide?'':'<p>'+sub+'</p>')+'<div class="caption">'+link(target,caption+'　→')+link('about',t(['了解实验室','About us']))+'</div>'+
+    '<div class="dots">'+slides.map(([name],i)=>'<button aria-label="'+name+'" aria-pressed="'+(i===slide)+'" data-slide="'+i+'"></button>').join('')+'</div>')+'</div>';
 }
+const lifeTitle=['团队风采','Lab Life & Achievements'];
+const lifeSections=[
+ ['gallery','团队剪影','Lab Gallery'],['faculty','教师荣誉','Faculty Honors'],
+ ['students','学生荣誉','Student Honors'],['awards','竞赛获奖','Competition Awards'],['exchange','学术交流','Academic Activities']
+];
+function lifeTeaser(){
+ return band(heading(lifeTitle,'life',['查看全部 →','Explore →'])+'<div class="lifeTeaser">'+lifeSections.map(([id,zh,eng])=>
+ link('life/'+id,'<strong>'+t([zh,eng])+'</strong><span>'+t(['待补充','Coming soon'])+'</span>')).join('')+'</div>',true);
+}
+function lifeGallery(){
+ const labels=[['实验室合影','Group photo'],['毕业留影','Graduation'],['科研日常','In the lab'],['团队活动','Team events'],['学术会议','Conferences']];
+ const icon='<svg viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="3" width="42" height="34" rx="4"/><circle cx="15" cy="14" r="4"/><path d="M4 31l10-9 7 6 11-14 13 15"/></svg>';
+ return '<div class="lifeGallery">'+labels.map(label=>'<div>'+icon+'<b>'+t(label)+'</b><small>'+t(['照片待补充','Photo pending'])+'</small></div>').join('')+'</div>';
+}
+function lifePage(){
+ return '<div class="lifeNav">'+wrap(lifeSections.map(([id,zh,eng])=>link('life/'+id,t([zh,eng]))).join(''))+'</div>'+
+ lifeSections.map(([id,zh,eng])=>'<section class="band lifeBlock '+id+'" id="life-'+id+'">'+wrap(heading([zh,eng])+(id==='gallery'?lifeGallery():'<div class="lifeEmpty">'+t(['内容待补充','Content coming soon'])+'</div>'))+'</section>').join('');
+}
+function focusLife(){
+ const id=location.hash.split('/')[1];
+ if(page!=='life')return;
+ const dest=document.getElementById('life-'+id);
+ if(dest)dest.scrollIntoView({block:'start'});
+ const tabs=Array.from(main.querySelectorAll('.lifeNav a'));
+ const current=tabs.find(a=>a.hash===location.hash)||tabs[0];
+ current.setAttribute('aria-current','location');
+ tabs.forEach(tab=>tab.onclick=()=>{if(tab.hash===location.hash)focusLife()});
+}
+
 function home(){
-  return '<div id="slides">'+hero()+'</div>'+band(`<div class="columns"><div>${heading(['实验室简介','Overview'])}<p>${t(overview)}</p>${link('about',t(['了解更多','About the lab']))}</div><div>${heading(['最新动态','Latest News'],'news')}${updates(3)}</div></div>${stats()}`)
-    +band(heading(pages.research,'research',['全部方向','All topics'])+research(),true)
-    +band(heading(['代表性成果','Selected Publications'],'papers',['全部论文','All publications'])+selected())
-    +band(heading(['教师团队','Faculty'],'people',['全部成员','All members'])+people(faculty,true),true);
+  return '<div id="slides">'+hero()+'</div>'+band('<div class="columns"><div>'+heading(['实验室简介','About us'])+'<p>'+t(overview)+'</p>'+link('about',t(['了解更多 →','About the lab →']))+'</div><div>'+heading(['最新动态','Latest News'],'news',['更多动态 →','All news →'])+updates(3)+'</div></div>')+
+   '<section class="numbers">'+wrap(stats())+'</section>'+
+   band(heading(['研究方向','Research Areas'])+research())+
+   band(heading(['代表性成果','Selected Publications'],'papers',['全部论文 ↗','All publications ↗'])+selected(),true)+
+   band(heading(['教师团队','Faculty'],'people',['全部成员 →','All members →'])+people(faculty,true))+lifeTeaser()+
+   '<section class="invitation">'+wrap('<div><h2>'+t(pages.join)+(en?'':'<small>JOIN US</small>')+'</h2><p>'+t(['欢迎对智能感知、推理与决策感兴趣的同学加入我们，也欢迎研究人员与我们开展合作。','Join us to study perception, reasoning and decision-making. We welcome student applications and research collaborations.'])+'</p></div>'+link('join',t(['了解更多　→','Learn more　→'])))+'</section>';
 }
+
 function detail(topic){
   const related=papers.filter(p=>p.topics.includes(topic.id));
   return band(`<div class="topic">${picture(topics.indexOf(topic))}<div><p>${t(topic.desc)}</p>
@@ -213,6 +264,7 @@ function detail(topic){
 function content(topic){
   if(topic)return detail(topic);
   switch(page){
+    case 'life':return lifePage();
     case 'home':return home();
     case 'about':return band('<p>'+t(overview)+'</p>'+stats())+band(heading(pages.research)+research(),true);
     case 'people':return band(heading(['教师团队','Faculty'])+people());
@@ -228,11 +280,13 @@ function render(){
   const [route,slug]=location.hash.slice(1).split('/');
   page=Object.keys(pages).includes(route)||route==='about'?route:'home';
   const topic=page==='research'&&topics.find(item=>item.id===slug);
-  const title=topic?topic.title:pages[page]||['实验室简介','About MIPCLab'];
+  const title=page==='life'?lifeTitle:topic?topic.title:pages[page]||['实验室简介','About MIPCLab'];
   document.documentElement.lang=en?'en':'zh-CN';
   document.title=(page==='home'?t(lab):t(title))+' · MIPCLab';
   chromeBar();
-  main.innerHTML=(page==='home'?'':`<div class="banner">${wrap(`<div>${link('home',t(pages.home))} / ${topic?link('research',t(pages.research)):t(title)}</div><h1>${t(title)}</h1>`)}</div>`)+content(topic);
+  const lifeHero='<div class="lifeHero">'+wrap('<div>'+link('home',t(pages.home))+' / '+t(pages.life)+'</div><h1>'+t(lifeTitle)+'</h1>'+(en?'':'<small>LAB LIFE &amp; ACHIEVEMENTS</small>'))+'</div>';
+  main.innerHTML=(page==='life'?lifeHero:page==='home'?'':`<div class="banner">${wrap(`<div>${link('home',t(pages.home))} / ${topic?link('research',t(pages.research)):t(title)}</div><h1>${t(title)}</h1>`)}</div>`)+content(topic);
+  if(page==='life')focusLife();
   if(page==='papers'){setupPublications();if(slug?.startsWith('10.'))main.querySelector('[data-cite]')?.click();}
 }
 main.addEventListener('click',async event=>{
@@ -262,7 +316,7 @@ main.addEventListener('click',async event=>{
 window.addEventListener('hashchange',()=>{
   slide=0;
   render();
-  window.scrollTo(0,0);
+  if(page!=='life'||!location.hash.includes('/'))window.scrollTo(0,0);
   main.focus({preventScroll:true});
 });
 render();
